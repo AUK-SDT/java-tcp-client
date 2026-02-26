@@ -103,8 +103,8 @@ class TcpClientIntegrationTest {
 
     @Test
     void weatherRequestReceivesForecast() {
-        // TODO: Implement by students. Test WEATHER &lt;location&gt; request against the server
-        // (e.g. connect to sdt-303.tymoshuk.net:8080 or extend ProtocolTestServer with WEATHER support).
-        // Verify the response contains the location and weather data (e.g. temperature, conditions).
+        // TODO: Implement by students. Test WEATHER <location> request against the server
+        // (e.g. connect, skipGreeting(), send "WEATHER <location>", assert response contains location and weather data).
+        // ProtocolTestServer now responds with: "Weather in <location>: <temp>°C, <condition>, humidity %d%%, wind %d km/h"
     }
 }

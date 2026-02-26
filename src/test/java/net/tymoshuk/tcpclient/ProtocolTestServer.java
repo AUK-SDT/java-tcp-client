@@ -11,10 +11,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * In-process TCP server that implements the same protocol as the real server (NAME, QUIT, echo).
- * Used for request-scenario tests. Does not implement WEATHER.
+ * In-process TCP server that implements the same protocol as the real server (NAME, WEATHER, QUIT, echo).
+ * Used for request-scenario tests.
  */
 final class ProtocolTestServer implements AutoCloseable {
+
+    private static final String[] CONDITIONS = {"sunny", "partly cloudy", "cloudy", "rainy", "clear"};
+    private static final int[] TEMP_RANGE = {5, 30};
+    private static final int[] HUMIDITY_RANGE = {40, 90};
+    private static final int[] WIND_RANGE = {5, 25};
 
     private final ServerSocket serverSocket;
     private final ExecutorService executor = Executors.newCachedThreadPool();
@@ -57,6 +62,9 @@ final class ProtocolTestServer implements AutoCloseable {
                 if (line.toUpperCase().startsWith("NAME ")) {
                     String name = line.substring(5).trim();
                     out.println("Hello, " + name + "!");
+                } else if (line.toUpperCase().startsWith("WEATHER ")) {
+                    String location = line.substring(8).trim();
+                    out.println(formatWeather(location));
                 } else if ("QUIT".equalsIgnoreCase(line)) {
                     out.println("BYE");
                     break;
@@ -72,6 +80,19 @@ final class ProtocolTestServer implements AutoCloseable {
             } catch (IOException ignored) {
             }
         }
+    }
+
+    private static String formatWeather(String location) {
+        if (location.isEmpty()) {
+            location = "Unknown";
+        }
+        int hash = location.hashCode();
+        int temp = TEMP_RANGE[0] + Math.abs(hash % (TEMP_RANGE[1] - TEMP_RANGE[0] + 1));
+        int humidity = HUMIDITY_RANGE[0] + Math.abs((hash / 31) % (HUMIDITY_RANGE[1] - HUMIDITY_RANGE[0] + 1));
+        int wind = WIND_RANGE[0] + Math.abs((hash / 31 / 31) % (WIND_RANGE[1] - WIND_RANGE[0] + 1));
+        String condition = CONDITIONS[Math.abs(hash % CONDITIONS.length)];
+        return String.format("Weather in %s: %d°C, %s, humidity %d%%, wind %d km/h",
+                location, temp, condition, humidity, wind);
     }
 
     @Override
