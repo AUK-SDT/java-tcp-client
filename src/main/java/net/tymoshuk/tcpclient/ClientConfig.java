@@ -15,6 +15,14 @@ public final class ClientConfig {
                 ClientConfigConstants.DEFAULT_PORT);
     }
 
+    /**
+     * Config with explicit host and port (e.g. for tests).
+     */
+    public ClientConfig(String host, int port) {
+        this.host = host;
+        this.port = port;
+    }
+
     public String getHost() {
         return host;
     }
